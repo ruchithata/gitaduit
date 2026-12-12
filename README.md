@@ -2,6 +2,7 @@
 
 **Live App:** https://gitaduit.vercel.app/
 
+
 **GitAudit** is a web application that makes any public GitHub repository (`https://github.com/owner/repo` or `owner/repo`)—or batch of repositories—instantly understandable, auditable, and interactive for **everyone**, regardless of technical background.
 
 Whether you are a hackathon judge evaluating submissions, a non-technical founder reviewing product progress, an open-source contributor finding your first PR, a student learning software architecture, or a security/product reviewer, GitAudit adapts its explanations, visual system diagrams, and built-in AI Assistant (**Ask RepoPilot**) to match your exact perspective.
