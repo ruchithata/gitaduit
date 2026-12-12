@@ -1,6 +1,8 @@
 # GitAudit — Universal Repository Intelligence & AI Assistant
 
-**GitAudit** is a full-stack web application that makes any public GitHub repository (`https://github.com/owner/repo` or `owner/repo`)—or batch of repositories—instantly understandable, auditable, and interactive for **everyone**, regardless of technical background.
+**Live App:** https://gitaduit.vercel.app/
+
+**GitAudit** is a web application that makes any public GitHub repository (`https://github.com/owner/repo` or `owner/repo`)—or batch of repositories—instantly understandable, auditable, and interactive for **everyone**, regardless of technical background.
 
 Whether you are a hackathon judge evaluating submissions, a non-technical founder reviewing product progress, an open-source contributor finding your first PR, a student learning software architecture, or a security/product reviewer, GitAudit adapts its explanations, visual system diagrams, and built-in AI Assistant (**Ask RepoPilot**) to match your exact perspective.
 
@@ -18,24 +20,20 @@ Whether you are a hackathon judge evaluating submissions, a non-technical founde
    - ✏️ **Custom Lens** — type any custom role or goal (e.g., *"Security Reviewer"*, *"Product Manager"*, *"High School Beginner"*)
 3. **Visualizes Architecture:** Generates interactive **Mermaid.js** system maps with zoom controls, raw diagram code view, 1-click copy, and a plain-text flow fallback.
 4. **Interactive Contextual AI Assistant ("Ask RepoPilot"):** Slide-over multi-turn chat grounded in the active repository's files, README, commits, and your chosen lens, with dynamic starter prompt chips and 1-click message copy.
-5. **Batch Compare Leaderboard:** Compare 2–4 repositories side-by-side across Overall Readiness Score, Activity Velocity, Code Originality, and Tech Stack.
+5. **Unlimited Batch Compare Leaderboard:** Compare as many repositories as you need side-by-side (via unlimited input slots or Bulk Paste) across Overall Readiness Score, Activity Velocity, Code Originality, and Tech Stack.
 6. **Instant Cached Demos & Export:** Includes 3 instant zero-latency demo presets (`hackathon-demo/ai-study-buddy`, `expressjs/express`, `tiangolo/fastapi`) and 1-click **Export Report (.md)** downloads.
 
 ---
 
 ## Tech Stack
 
-### Frontend
 - **React 18** (`react`, `react-dom`)
-- **Vite 6** (build tool + local `/api/*` dev middleware)
+- **Vite 6** (build tool & dev server)
 - **Tailwind CSS v4** (`@tailwindcss/vite`)
 - **lucide-react** (icons)
 - **mermaid** v11+ (interactive system architecture diagrams)
-
-### Backend (Vercel Serverless Functions)
-- **Node.js ESM Serverless Handlers** (`/api/*`) running seamlessly on Vercel and locally via Vite dev middleware
-- **Google Gemini REST API** (`gemini-3.5-flash-lite` with `gemini-2.5-flash` fallback) for structured JSON repository audits and conversational **Ask RepoPilot** responses
 - **GitHub Public REST API & Raw Content** (`api.github.com` + `raw.githubusercontent.com`)
+- **Google Gemini REST API** (`gemini-3.5-flash-lite` with `gemini-2.5-flash` fallback) for structured JSON repository audits and conversational **Ask RepoPilot** Q&A
 
 ---
 
@@ -43,23 +41,14 @@ Whether you are a hackathon judge evaluating submissions, a non-technical founde
 
 ```text
 gitaduit/
-├── api/
-│   ├── _lib/
-│   │   ├── geminiCore.js        # Gemini prompts, JSON sanitization, model fallback
-│   │   ├── githubCore.js        # GitHub REST + README/source/manifest fetching & metrics
-│   │   └── http.js              # Request/response helpers for Vercel & local Vite dev
-│   ├── analyze.js               # POST /api/analyze — structured repository audit
-│   ├── chat.js                  # POST /api/chat — multi-turn Ask RepoPilot assistant
-│   ├── github.js                # GET/POST /api/github — repository data proxy
-│   └── health.js                # GET /api/health — checks server key availability
 ├── src/
 │   ├── components/
 │   │   ├── AiAssistantDrawer.jsx # Slide-over Ask RepoPilot chat UI
-│   │   ├── BatchCompareModal.jsx # 2–4 repo side-by-side comparison leaderboard
+│   │   ├── BatchCompareModal.jsx # Unlimited multi-repo comparison leaderboard & bulk paste
 │   │   └── MermaidChart.jsx      # Interactive Mermaid v11 diagram + text fallback
 │   ├── utils/
-│   │   ├── analyzer.js           # Audit/chat client + README-aware heuristic fallback
-│   │   ├── github.js             # Repo URL parser + /api/github client
+│   │   ├── analyzer.js           # Audit/chat engine + README-aware heuristic fallback
+│   │   ├── github.js             # Repo URL parser + GitHub REST/README/code fetcher
 │   │   └── presets.js            # Lens definitions + 3 instant cached demo repos
 │   ├── App.jsx                   # Main dashboard, Lens selector & API Key modal
 │   ├── index.css                 # Tailwind v4 + Carbon/Emerald theme styles
@@ -68,8 +57,8 @@ gitaduit/
 ├── .gitignore
 ├── index.html
 ├── package.json
-├── vercel.json                   # Vercel SPA + /api/* routing rules
-└── vite.config.js                # Vite config + local /api/* dev middleware
+├── vercel.json                   # Vercel SPA routing rules
+└── vite.config.js                # Vite config
 ```
 
 ---
@@ -81,7 +70,7 @@ gitaduit/
 - *(Optional, for live AI audits & Ask RepoPilot)* A free **Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey)
 - *(Optional)* A **GitHub Personal Access Token** to raise GitHub API limits from `60` to `5,000` requests/hour
 
-> **Note:** Even without any API keys, the 3 Instant Cached Demos and the README-aware Heuristic Preview work immediately out of the box.
+> **Note:** Even without any API keys, the 3 Instant Cached Demos and the README-aware Heuristic Preview work immediately out of the box. You can also enter a Gemini API key or GitHub token directly inside the in-app **API Key** modal.
 
 ---
 
@@ -100,7 +89,7 @@ cd gitaduit
 npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure environment variables (Optional)
 
 Copy `.env.example` to `.env`:
 
@@ -114,20 +103,15 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Open `.env` and add your server-side API keys (`.env` is gitignored and never exposed to the browser):
+Or simply open the app and click **API Key** in the top navigation bar to paste your Gemini API key at runtime (stored only in your browser's `localStorage`).
 
-```env
-GEMINI_API_KEY=your_google_gemini_api_key_here
-GITHUB_TOKEN=your_optional_github_token_here
-```
-
-### 4. Start the development server (Frontend + Backend)
+### 4. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Open **http://localhost:5173/** in your browser. Vite automatically serves the React frontend and mounts `/api/health`, `/api/github`, `/api/analyze`, and `/api/chat` locally, reloading `.env` automatically if you update your keys.
+Open **http://localhost:5173/** in your browser.
 
 ---
 
@@ -135,34 +119,24 @@ Open **http://localhost:5173/** in your browser. Vite automatically serves the R
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Starts Vite dev server with frontend HMR and local `/api/*` backend middleware |
+| `npm run dev` | Starts the Vite development server with hot module replacement |
 | `npm run build` | Builds the production frontend bundle into `dist/` |
 | `npm run preview` | Previews the built `dist/` bundle locally |
 
 ---
 
-## Backend API Endpoints
+## Live Deployment & Deploying to Vercel
 
-| Method & Path | Purpose |
-| :--- | :--- |
-| `GET /api/health` | Returns backend runtime status and whether `GEMINI_API_KEY` / `GITHUB_TOKEN` are configured |
-| `GET /api/github?repo=owner/repo` | Fetches GitHub metadata, file tree (up to 140 paths), 30 commits, manifests, README, and core source files |
-| `POST /api/analyze` | Generates a structured JSON repository audit tailored to the active Lens |
-| `POST /api/chat` | Handles multi-turn **Ask RepoPilot** Q&A grounded in the active repository and Lens |
+- **Live App:** https://gitaduit.vercel.app/
 
----
-
-## Deploying to Vercel
+To deploy your own instance on Vercel:
 
 1. Push your repository to GitHub.
 2. Go to [Vercel](https://vercel.com) and click **Add New → Project**, then import `ruchithata/gitaduit`.
 3. Keep the default **Vite** settings:
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. Under **Project Settings → Environment Variables**, add:
-   - `GEMINI_API_KEY` — your Google Gemini API key (kept private on the server)
-   - `GITHUB_TOKEN` *(optional)* — your GitHub Personal Access Token for higher rate limits
-5. Click **Deploy**. `vercel.json` automatically routes `/api/*` to the serverless functions and all frontend routes to `/index.html`.
+4. Click **Deploy**. `vercel.json` is pre-configured for SPA routing.
 
 ---
 
